@@ -176,7 +176,8 @@ function pintar(prev) {
   $('wait').classList.toggle('hide', !!activa || (E && E.fase === 'fin'));
   if (!E || !E.ids) { let h = ''; for (let n = 1; n <= 50; n++) { const { row, col } = cell(n, 5); h += `<div class="${n === 1 ? 't start' : n === 50 ? 't goal' : n * 37 % 5 === 0 ? 't lit' : 't'}" style="grid-row:${row};grid-column:${col};--c:${COLS[(n * 7) % COLS.length]};--d:${(n * 0.37 % 2.4).toFixed(2)}s">${n === 1 ? 'SALIDA' : n === 50 ? 'META' : n}</div>`; } $('floor').innerHTML = h; $('floor').style.setProperty('--rows', 5); $('board').innerHTML = ''; $('cT').textContent = ''; $('cS').textContent = ''; $('reveal').classList.add('hide'); return; }
   const meta = E.meta || 50, rows = Math.ceil(meta / 10);
-  const fh = rows <= 5 ? 640 : rows <= 7 ? 700 : 760, ft = rows <= 5 ? 70 : rows <= 7 ? 40 : 10;
+  const fh = rows <= 5 ? 640 : rows <= 7 ? 590 : 640, ft = rows <= 5 ? 70 : rows <= 7 ? 10 : 0;
+  $('room').style.top = (rows <= 5 ? 330 : rows <= 7 ? 300 : 270) + 'px';
   const ts = rows <= 5 ? 86 : rows <= 7 ? 70 : 56;
   const fl = $('floor');
   fl.style.setProperty('--rows', rows); fl.style.setProperty('--fh', fh + 'px'); fl.style.setProperty('--ft', ft + 'px');
@@ -203,7 +204,7 @@ function pintar(prev) {
     return `<li class="${i === 0 && E.pos[id] > 0 ? 'lead' : ''}${id === turno ? ' now' : ''}"><span class="n">${i + 1}</span>${avatar(j)}<div class="who">${esc(apodo(id))}${r >= 2 ? `<span>Racha de ${r}</span>` : (E.llegaron || []).includes(id) ? '<span>En la meta</span>' : ''}</div><span class="pts">${E.pos[id] || 0}</span></li>`; }).join('');
   $('turnAv').outerHTML = avatar(jug(turno), 'id="turnAv"');
   $('turnNom').textContent = E.fase === 'fin' ? 'Partida terminada' : 'Turno de ' + apodo(turno);
-  $('turnTxt').textContent = E.fase === 'espera' ? 'Toca Girar en la tablet' : E.fase === 'sonando' ? 'Escucha y di artista, canción y año' : E.fase === 'revelado' ? '¿Quién acertó?' : '';
+  $('turnTxt').textContent = E.fase === 'espera' ? 'Toca Jugar en la tablet' : E.fase === 'sonando' ? 'Escucha y di artista, canción y año' : E.fase === 'revelado' ? '¿Quién acertó?' : '';
   // canción
   const s = E.fase === 'revelado' ? E.cancion : E.ultima;
   $('songTit').textContent = E.fase === 'sonando' ? 'Sonando' : E.fase === 'revelado' ? 'Es…' : 'Sonó recién';
