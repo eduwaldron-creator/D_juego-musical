@@ -169,31 +169,31 @@ async function poll() {
   } catch (err) { if (err.status === 401) { ls.del('jm_clave'); clave = null; $('login').classList.remove('hide'); return; } }
   setTimeout(poll, 1500);
 }
-const cell = (n, rows) => { const r = Math.floor((n - 1) / 10), i = (n - 1) % 10; return { row: rows - r, col: (r % 2 ? 9 - i : i) + 1 }; };
+const cell = (n, rows, meta) => { if (n === meta) return { row: 1, col: '1/-1' }; const r = Math.floor(n / 10), i = n % 10; return { row: rows - r, col: (r % 2 ? 9 - i : i) + 1 }; };
 
 function pintar(prev) {
   const activa = E && E.ids && E.fase !== 'fin';
   $('wait').classList.toggle('hide', !!activa || (E && E.fase === 'fin'));
-  if (!E || !E.ids) { let h = ''; for (let n = 1; n <= 50; n++) { const { row, col } = cell(n, 5); h += `<div class="${n === 1 ? 't start' : n === 50 ? 't goal' : n * 37 % 5 === 0 ? 't lit' : 't'}" style="grid-row:${row};grid-column:${col};--c:${COLS[(n * 7) % COLS.length]};--d:${(n * 0.37 % 2.4).toFixed(2)}s">${n === 1 ? 'SALIDA' : n === 50 ? 'META' : n}</div>`; } $('floor').innerHTML = h; $('floor').style.setProperty('--rows', 5); $('board').innerHTML = ''; $('cT').textContent = ''; $('cS').textContent = ''; $('reveal').classList.add('hide'); return; }
-  const meta = E.meta || 50, rows = Math.ceil(meta / 10);
-  const fh = rows <= 5 ? 640 : rows <= 7 ? 590 : 640, ft = rows <= 5 ? 70 : rows <= 7 ? 10 : 0;
-  $('room').style.top = (rows <= 5 ? 330 : rows <= 7 ? 300 : 270) + 'px';
-  const ts = rows <= 5 ? 86 : rows <= 7 ? 70 : 56;
+  if (!E || !E.ids) { let h = ''; for (let n = 0; n <= 50; n++) { const { row, col } = cell(n, 6, 50); h += `<div class="${n === 0 ? 't start' : n === 50 ? 't goal' : n * 37 % 5 === 0 ? 't lit' : 't'}" style="grid-row:${row};grid-column:${col};--c:${COLS[(n * 7) % COLS.length]};--d:${(n * 0.37 % 2.4).toFixed(2)}s">${n === 0 ? '0 SALIDA' : n === 50 ? 'META 50' : n}</div>`; } $('floor').innerHTML = h; $('floor').style.setProperty('--rows', 6); $('board').innerHTML = ''; $('cT').textContent = ''; $('cS').textContent = ''; $('reveal').classList.add('hide'); return; }
+  const meta = E.meta || 50, rows = meta / 10 + 1;
+  const fh = rows <= 6 ? 640 : rows <= 8 ? 600 : 650, ft = rows <= 6 ? 40 : rows <= 8 ? 10 : 0;
+  $('room').style.top = (rows <= 6 ? 320 : rows <= 8 ? 300 : 270) + 'px';
+  const ts = rows <= 6 ? 80 : rows <= 8 ? 66 : 54;
   const fl = $('floor');
   fl.style.setProperty('--rows', rows); fl.style.setProperty('--fh', fh + 'px'); fl.style.setProperty('--ft', ft + 'px');
-  fl.style.setProperty('--ts', ts + 'px'); fl.style.setProperty('--nf', (rows <= 5 ? 22 : 18) + 'px'); fl.style.setProperty('--tf', (rows <= 5 ? 24 : 18) + 'px');
+  fl.style.setProperty('--ts', ts + 'px'); fl.style.setProperty('--nf', (rows <= 6 ? 21 : 17) + 'px'); fl.style.setProperty('--tf', (rows <= 6 ? 22 : 17) + 'px');
   $('pModo').textContent = E.modo === 'comp' ? 'Modo competencia' : 'Modo turnos';
   $('pMeta').textContent = 'Meta: casilla ' + meta;
   $('pN').textContent = 'Canción ' + (E.n || 0);
   const turno = E.ids[E.turno % E.ids.length];
   const en = {};
-  for (const id of E.ids) { const t = Math.max(1, Math.min(meta, E.pos[id] || 0)); (en[t] = en[t] || []).push(id); }
+  for (const id of E.ids) { const t = Math.max(0, Math.min(meta, E.pos[id] || 0)); (en[t] = en[t] || []).push(id); }
   const pts = E.ultimo && E.ultimo.puntos || {}, nuevoPts = E.ultimo && E.ultimo.k !== lastUlt;
   let html = '';
-  for (let n = 1; n <= meta; n++) {
-    const { row, col } = cell(n, rows), c = COLS[(n * 7) % COLS.length], aqui = en[n] || [];
-    const cls = n === 1 ? 't start' : n === meta ? 't goal' : aqui.length ? 't on' : (n * 37 % 5 === 0 ? 't lit' : 't');
-    const label = n === 1 ? 'SALIDA' : n === meta ? 'META ' + meta : n;
+  for (let n = 0; n <= meta; n++) {
+    const { row, col } = cell(n, rows, meta), c = COLS[(n * 7) % COLS.length], aqui = en[n] || [];
+    const cls = n === 0 ? 't start' : n === meta ? 't goal' : aqui.length ? 't on' : (n * 37 % 5 === 0 ? 't lit' : 't');
+    const label = n === 0 ? '0 SALIDA' : n === meta ? 'META ' + meta : n;
     html += `<div class="${cls}" style="grid-row:${row};grid-column:${col};--c:${c};--d:${(n * 0.37 % 2.4).toFixed(2)}s">${label}` +
       aqui.map((id, k) => { const j = jug(id), off = (k - (aqui.length - 1) / 2) * ts * 0.62;
         return `<div class="tok${id === turno ? ' turn' : ''}" data-id="${esc(id)}" style="--r:${esc(j.color || '#fff')};--x:calc(50% + ${off}px)">${nuevoPts && pts[id] ? `<span class="plus">+${pts[id]}</span>` : ''}${avatar(j)}<em>${esc(apodo(id))}</em></div>`; }).join('') + `</div>`;

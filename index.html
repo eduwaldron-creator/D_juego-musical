@@ -428,13 +428,16 @@ function elegir(jid) {
 const turnoId = () => P.ids[P.turno % P.ids.length];
 const COLP = ['#ff3d9a','#ff8a1f','#ffd23f','#22d3ee','#9b6bff','#ff5a5a'];
 function pintarPista() {
-  const meta = P.meta, rows = Math.ceil(meta / 10), en = {};
-  for (const id of P.ids) { const t = Math.max(1, Math.min(meta, P.pos[id] || 0)); (en[t] = en[t] || []).push(id); }
+  const meta = P.meta, rows = meta / 10 + 1, en = {};
+  for (const id of P.ids) { const t = Math.max(0, Math.min(meta, P.pos[id] || 0)); (en[t] = en[t] || []).push(id); }
   let h = '';
-  for (let n = 1; n <= meta; n++) {
-    const r = Math.floor((n - 1) / 10), i = (n - 1) % 10, row = rows - r, col = (r % 2 ? 9 - i : i) + 1, aqui = en[n] || [];
-    const cls = n === 1 ? 'pt start' : n === meta ? 'pt goal' : aqui.length ? 'pt on' : 'pt';
-    h += `<div class="${cls}" style="grid-row:${row};grid-column:${col};--c:${COLP[(n * 7) % COLP.length]}"><small>${n === 1 ? 'SALIDA' : n === meta ? 'META' : n}</small>${aqui.map(id => avatar(jug(id), 30)).join('')}</div>`;
+  for (let n = 0; n <= meta; n++) {
+    const aqui = en[n] || [];
+    let pos;
+    if (n === meta) pos = 'grid-row:1;grid-column:1/-1;aspect-ratio:auto;min-height:44px';
+    else { const r = Math.floor(n / 10), i = n % 10; pos = `grid-row:${rows - r};grid-column:${(r % 2 ? 9 - i : i) + 1}`; }
+    const cls = n === 0 ? 'pt start' : n === meta ? 'pt goal' : aqui.length ? 'pt on' : 'pt';
+    h += `<div class="${cls}" style="${pos};--c:${COLP[(n * 7) % COLP.length]}"><small>${n === 0 ? '0 SALIDA' : n === meta ? 'META ' + meta : n}</small>${aqui.map(id => avatar(jug(id), 30)).join('')}</div>`;
   }
   $('pista').innerHTML = h;
 }
