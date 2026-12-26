@@ -76,7 +76,7 @@ code{background:rgba(0,0,0,.35);padding:2px 6px;border-radius:6px;word-break:bre
 .lang{display:flex;gap:4px;margin-top:4px}
 .lang button{min-height:36px;padding:4px 8px;font-size:13px;background:rgba(255,255,255,.08);border:1px solid var(--line);color:var(--ink)}
 .lang button.on{background:var(--cyan);color:#14072b;border-color:var(--cyan)}
-.pista{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;padding:8px;border-radius:18px;background:#0b0418;box-shadow:0 0 0 4px #2a1550,0 0 40px rgba(255,61,154,.3);margin-bottom:14px}
+.pista{max-width:620px;margin-left:auto;margin-right:auto;display:grid;grid-template-columns:repeat(10,1fr);gap:4px;padding:8px;border-radius:18px;background:#0b0418;box-shadow:0 0 0 4px #2a1550,0 0 40px rgba(255,61,154,.3);margin-bottom:14px}
 .pt{position:relative;aspect-ratio:1;border-radius:8px;background:var(--c);opacity:.45;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:1px;font:400 11px/1 Righteous,sans-serif;color:rgba(255,255,255,.8)}
 .pt>small{position:absolute;left:4px;bottom:3px;font-size:10px}
 .pt.on{opacity:1;box-shadow:inset 0 0 0 2px #fff,0 0 16px var(--c)}
@@ -84,8 +84,8 @@ code{background:rgba(0,0,0,.35);padding:2px 6px;border-radius:6px;word-break:bre
 .pt.goal{opacity:1;color:#14072b;background:repeating-conic-gradient(#ffd23f 0 25%,#fff3b8 0 50%) 0 0/14px 14px}
 .pt .av{--s:clamp(16px,4.2vw,34px);box-shadow:0 0 0 2px var(--r);border-width:1px;font-size:10px}
 .orden{display:grid;gap:6px;margin:12px 0}
-.orden div{display:flex;align-items:center;gap:12px;padding:6px 12px;border-radius:16px;background:var(--card);border:2px solid transparent}
-.orden div.now{border-color:var(--yellow);background:linear-gradient(90deg,rgba(255,210,63,.25),rgba(255,61,154,.15))}
+.orden>div{display:flex;align-items:center;gap:12px;padding:6px 12px;border-radius:16px;background:var(--card);border:2px solid transparent}
+.orden>div.now{border-color:var(--yellow);background:linear-gradient(90deg,rgba(255,210,63,.25),rgba(255,61,154,.15))}
 .orden span{flex:1;font-weight:800;font-size:19px}
 .orden b{font:400 28px/1 Righteous,sans-serif;color:var(--yellow)}
 .orden i{font-style:normal;font-size:13px;color:var(--mute)}
