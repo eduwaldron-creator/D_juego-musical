@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Juego musical familiar</title>
+<meta name="theme-color" content="#e8412c">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff8f2,#17120f);--ink:light-dark(#1b1410,#f6ede6);--mute:light-dark(#6b5d54,#b9a99e);--red:#e8412c;--teal:#0f8b8d;--sun:#ffd23f;--card:light-dark(#ffffff,#241c17);--line:light-dark(#ead9cc,#3a2e26)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+header{background:var(--red);color:#fff;padding:14px 16px;display:flex;align-items:center;gap:12px}
+header h1{font:28px/1.05 'Archivo Black',Impact,sans-serif;margin:0;flex:1}
+header button{background:rgba(255,255,255,.18);color:#fff;border:0}
+main{max-width:900px;margin:0 auto;padding:16px}
+h2{font:22px/1.1 'Archivo Black',Impact,sans-serif;margin:18px 0 10px}
+button,select,input{font:inherit;font-size:16px;min-height:44px;border-radius:12px}
+button{border:0;padding:10px 16px;background:var(--teal);color:#fff;font-weight:700;cursor:pointer}
+button.sec{background:transparent;color:var(--ink);border:2px solid var(--line)}
+button.big{font-size:20px;padding:16px 22px;width:100%}
+button.red{background:var(--red)}
+button:disabled{opacity:.45}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+input,select{border:2px solid var(--line);padding:8px 12px;background:var(--card);color:var(--ink)}
+.hide{display:none!important}
+.box{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:16px;margin:12px 0}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.muted{color:var(--mute);font-size:14px}
+.err{color:var(--red);font-weight:600}
+.pl{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.pl label{flex:1;display:flex;gap:10px;align-items:center;min-height:44px}
+.pl input[type=checkbox]{width:24px;height:24px;min-height:0}
+.track{display:grid;gap:8px}
+.lane{display:grid;grid-template-columns:minmax(0,7.5em) minmax(0,1fr) 3em;gap:8px;align-items:center;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:8px 10px;cursor:pointer;text-align:left;color:var(--ink);font-weight:600}
+.lane.on{border-color:var(--red);box-shadow:0 0 0 3px rgba(232,65,44,.25)}
+.bar{height:14px;background:var(--line);border-radius:7px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--teal);border-radius:7px;transition:width .5s}
+.lane.goal .bar i{background:var(--sun)}
+.pts{text-align:right;font-variant-numeric:tabular-nums}
+.disc{width:min(62vw,240px);aspect-ratio:1;border-radius:50%;margin:8px auto 14px;background:radial-gradient(circle,var(--red) 0 16%,#1b1410 17% 19%,#2a211c 20% 100%);box-shadow:inset 0 0 0 6px #1b1410}
+.disc.spin{animation:sp 2.4s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.disc.spin{animation:none}.bar i{transition:none}}
+.ans{text-align:center}
+.ans .t{font:28px/1.1 'Archivo Black',Impact,sans-serif}
+.ans .a{font-size:20px;font-weight:700}
+.ans .y{font:44px/1 'Archivo Black',Impact,sans-serif;color:var(--red);margin-top:6px}
+.ans img{width:140px;height:140px;border-radius:12px;object-fit:cover}
+.mark{display:grid;gap:10px;margin-top:12px}
+.mark .el{display:grid;gap:6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:transparent;color:var(--ink);border:2px solid var(--line);font-weight:600;padding:8px 12px}
+.chip.ok{background:var(--teal);border-color:var(--teal);color:#fff}
+.chip.main.ok{background:var(--red);border-color:var(--red)}
+.banner{background:var(--sun);color:#1b1410;border-radius:14px;padding:12px 14px;font-weight:700}
+</style>
+</head>
+<body>
+<header><h1>Juego musical familiar</h1><button id="bSalir" class="hide">Inicio</button></header>
+<main>
+  <section id="vLogin" class="hide">
+    <div class="box">
+      <h2 id="lgTit">Clave de la familia</h2>
+      <p id="lgTxt" class="muted">Escribe la clave para entrar.</p>
+      <div class="row"><input id="lgClave" type="password" autocomplete="current-password" placeholder="Clave" aria-label="Clave de la familia"><button id="lgBtn">Entrar</button></div>
+      <p id="lgErr" class="err"></p>
+    </div>
+  </section>
+
+  <section id="vInicio" class="hide">
+    <div id="contBox" class="box hide"><div class="row"><span style="flex:1">Hay una partida en curso.</span><button id="bCont">Continuar</button></div></div>
+    <h2>¿Quiénes juegan?</h2>
+    <div class="box"><div id="lista"></div>
+      <div class="row" style="margin-top:12px"><input id="nNom" placeholder="Nombre" aria-label="Nombre del jugador" maxlength="40" style="flex:2"><input id="nAnio" type="number" inputmode="numeric" placeholder="Año de nacimiento" aria-label="Año de nacimiento" style="flex:1;width:9em"><button id="bAdd" class="sec">Agregar</button></div>
+      <p id="addErr" class="err"></p>
+    </div>
+    <h2>Partida</h2>
+    <div class="box">
+      <div class="row"><label for="modo">Modo</label><select id="modo"><option value="turnos">Por turnos: solo responde el del turno</option><option value="comp">Con competencia: el del turno suma 2, otros suman 1</option></select></div>
+      <div class="row" style="margin-top:10px"><label for="meta">Meta</label><select id="meta"><option>50</option><option selected>70</option><option>100</option></select></div>
+    </div>
+    <button id="bStart" class="big red">Empezar</button>
+    <p class="muted">Suenan 30 segundos de cada canción (Deezer). Conecta el teléfono o la tablet al parlante por Bluetooth.</p>
+  </section>
+
+  <section id="vJuego" class="hide">
+    <div id="meta1" class="banner hide"></div>
+    <h2 id="pregunta">¿A quién le toca? Toca su nombre</h2>
+    <div id="track" class="track"></div>
+    <div id="card" class="box hide">
+      <div class="disc" id="disc"></div>
+      <p id="cardWho" class="ans a"></p>
+      <div id="cardPlay">
+        <button id="bPlay" class="big" disabled>Cargando…</button>
+        <div class="row" style="margin-top:10px"><button id="bRev" class="red" style="flex:1">Revelar</button><button id="bOtra" class="sec">Otra canción</button></div>
+      </div>
+      <div id="cardAns" class="hide">
+        <div class="ans"><img id="aImg" alt=""><div class="t" id="aT"></div><div class="a" id="aA"></div><div class="y" id="aY"></div></div>
+        <div class="mark" id="mark"></div>
+        <div class="row" style="margin-top:14px"><button id="bSumar" class="big red">Sumar y seguir</button></div>
+        <button id="bReplay" class="sec" style="margin-top:8px;width:100%">Volver a escuchar</button>
+      </div>
+    </div>
+    <div class="row" style="margin-top:18px"><button id="bFin" class="sec">Terminar partida</button></div>
+  </section>
+  <p id="msg" class="err"></p>
+</main>
+<script>
+{
+const API = 'https://mbtzpkfwjmwvxfzpcgyk.supabase.co/functions/v1/juego';
+const $ = i => document.getElementById(i);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ls = { get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}}, set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}, del(k){try{localStorage.removeItem(k)}catch{}} };
+const YEAR = new Date().getFullYear();
+let clave = ls.get('jm_clave');
+let J = [], C = [];
+let P = ls.get('jm_partida');
+let cur = null, audio = null;
+
+async function api(accion, extra = {}) {
+  const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ accion, clave, ...extra }) });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw Object.assign(new Error(d.error || 'Error ' + r.status), { status: r.status });
+  return d;
+}
+function show(v) { for (const s of ['vLogin','vInicio','vJuego']) $(s).classList.toggle('hide', s !== v); $('bSalir').classList.toggle('hide', v !== 'vJuego'); }
+function msg(t) { $('msg').textContent = t || ''; }
+
+async function boot() {
+  try {
+    const st = await api('estado');
+    if (!st.configurada) { $('lgTit').textContent = 'Crea la clave de la familia'; $('lgTxt').textContent = 'Es la primera vez. Elige una clave (mínimo 4 letras); se pedirá en cada equipo nuevo.'; $('lgBtn').textContent = 'Crear clave'; $('lgBtn').dataset.crear = '1'; show('vLogin'); return; }
+    if (!clave) { show('vLogin'); return; }
+    await cargar();
+  } catch (e) { if (e.status === 401) { ls.del('jm_clave'); clave = null; show('vLogin'); } else msg('No pude conectar: ' + e.message); }
+}
+async function cargar() {
+  const d = await api('datos');
+  J = d.jugadores; C = d.catalogo;
+  pintarInicio(); show(P ? 'vJuego' : 'vInicio');
+  if (P) pintarJuego();
+}
+
+$('lgBtn').addEventListener('click', async () => {
+  const c = $('lgClave').value.trim().toLowerCase(); $('lgErr').textContent = '';
+  if (c.length < 4) { $('lgErr').textContent = 'Mínimo 4 caracteres.'; return; }
+  try {
+    if ($('lgBtn').dataset.crear) { await api('configurar', { clave: c }); delete $('lgBtn').dataset.crear; }
+    clave = c; await cargar(); ls.set('jm_clave', c); $('lgClave').value = '';
+  } catch (e) { clave = null; $('lgErr').textContent = e.message; }
+});
+
+// ---------- Inicio ----------
+let sel = new Set(ls.get('jm_sel') || []);
+function pintarInicio() {
+  $('contBox').classList.toggle('hide', !P);
+  $('lista').innerHTML = J.map(j => `<div class="pl"><label><input type="checkbox" data-id="${esc(j.id)}" ${sel.has(j.id) ? 'checked' : ''}> <span>${esc(j.nombre)} <span class="muted">${esc(j.anio)}</span></span></label><button class="sec" data-ed="${esc(j.id)}" aria-label="Editar ${esc(j.nombre)}">Editar</button></div>`).join('') || '<p class="muted">Aún no hay jugadores.</p>';
+}
+$('lista').addEventListener('change', e => { const id = e.target.dataset.id; if (!id) return; e.target.checked ? sel.add(id) : sel.delete(id); ls.set('jm_sel', [...sel]); });
+$('lista').addEventListener('click', async e => {
+  const id = e.target.dataset.ed; if (!id) return;
+  const j = J.find(x => x.id === id); const row = e.target.closest('.pl');
+  row.innerHTML = `<input value="${esc(j.nombre)}" aria-label="Nombre" style="flex:2"><input type="number" value="${esc(j.anio)}" aria-label="Año" style="flex:1;width:7em"><button>Guardar</button><button class="sec" data-del="1">Borrar</button>`;
+  const [n, a] = row.querySelectorAll('input');
+  row.querySelector('button').onclick = async () => { try { const r = await api('guardar_jugador', { jugador: { id, nombre: n.value, anio: Number(a.value), gustos: j.gustos } }); Object.assign(j, r.jugador); pintarInicio(); } catch (er) { msg(er.message); } };
+  row.querySelector('[data-del]').onclick = async () => { row.querySelector('[data-del]').textContent = '¿Seguro? Toca otra vez'; row.querySelector('[data-del]').onclick = async () => { try { await api('borrar_jugador', { id }); J = J.filter(x => x.id !== id); sel.delete(id); pintarInicio(); } catch (er) { msg(er.message); } }; };
+});
+$('bAdd').addEventListener('click', async () => {
+  $('addErr').textContent = '';
+  const nombre = $('nNom').value.trim(), anio = Number($('nAnio').value);
+  if (!nombre || !(anio > 1900 && anio <= YEAR)) { $('addErr').textContent = 'Escribe nombre y año de nacimiento.'; return; }
+  try { const r = await api('guardar_jugador', { jugador: { nombre, anio, nivel: YEAR - anio < 8 ? 1 : YEAR - anio < 16 ? 2 : 3 } }); J.push(r.jugador); sel.add(r.jugador.id); ls.set('jm_sel', [...sel]); $('nNom').value = ''; $('nAnio').value = ''; pintarInicio(); } catch (e) { $('addErr').textContent = e.message; }
+});
+$('bCont').addEventListener('click', () => { show('vJuego'); pintarJuego(); });
+$('bStart').addEventListener('click', () => {
+  const ids = J.filter(j => sel.has(j.id)).map(j => j.id);
+  if (ids.length < 1) { msg('Marca al menos un jugador.'); return; }
+  msg('');
+  P = { modo: $('modo').value, meta: Number($('meta').value), ids, pos: {}, hist: {}, nivel: {}, cero: {}, usados: [], fin: [] };
+  for (const id of ids) { const j = J.find(x => x.id === id); P.pos[id] = 0; P.hist[id] = []; P.nivel[id] = Number(j.nivel) || 3; P.cero[id] = 0; }
+  guardarP(); show('vJuego'); pintarJuego();
+});
+function guardarP() { ls.set('jm_partida', P); }
+
+// ---------- Elección de canción ----------
+function afinidad(s, j) {
+  const edad = YEAR - j.anio, d = s.anio - j.anio;
+  if (edad < 8) { if (s.bloque === 'infantil' || s.bloque === 'disney') return 3; return d >= 0 && s.dificultad === 1 ? 0.8 : 0.1; }
+  if (edad < 16) {
+    if (s.bloque === 'infantil') return edad < 11 ? 1.5 : 0.4;
+    if (s.bloque === 'disney') return 2.5;
+    if (d >= 5) return 3; if (d >= 0) return 2;
+    return s.dificultad === 1 ? 1 : 0.4;
+  }
+  if (s.bloque === 'infantil') return 0.1;
+  if (s.bloque === 'disney') return 0.8;
+  if (d >= 10 && d <= 30) return 3;
+  if ((d >= 5 && d < 10) || (d > 30 && d <= 45)) return 2;
+  if (d >= -30 && d < 5) return 1.2;
+  return 0.6;
+}
+function elegir(j) {
+  const usados = new Set(P.usados);
+  const pool = C.filter(s => !usados.has(s.id) && s.anio <= YEAR);
+  if (!pool.length) return null;
+  const sc = pool.map(s => { const a = afinidad(s, j); return { s, a, e: a + (3 - s.dificultad) }; });
+  if ((P.cero[j.id] || 0) >= 2) { sc.sort((x, y) => y.e - x.e); const top = sc.slice(0, 5); return top[Math.floor(Math.random() * top.length)].s; }
+  const t = 6 - (P.nivel[j.id] || 3);
+  const w = sc.map(x => Math.exp(-((x.e - t) ** 2)) * (x.a > 0.15 ? 1 : 0.05));
+  let r = Math.random() * w.reduce((a, b) => a + b, 0);
+  for (let i = 0; i < sc.length; i++) { r -= w[i]; if (r <= 0) return sc[i].s; }
+  return sc[sc.length - 1].s;
+}
+
+// ---------- Juego ----------
+const nom = id => (J.find(x => x.id === id) || {}).nombre || '?';
+function pintarJuego() {
+  const llegaron = P.ids.filter(id => P.pos[id] >= P.meta);
+  $('meta1').classList.toggle('hide', !llegaron.length);
+  $('meta1').textContent = llegaron.length ? '¡Llegó a la meta: ' + llegaron.map(nom).join(', ') + '! Pueden seguir jugando.' : '';
+  $('track').innerHTML = P.ids.map(id => { const p = P.pos[id], pc = Math.min(100, p / P.meta * 100); return `<button class="lane ${cur && cur.jid === id ? 'on' : ''} ${p >= P.meta ? 'goal' : ''}" data-j="${esc(id)}"><span>${esc(nom(id))}</span><span class="bar"><i style="width:${pc}%"></i></span><span class="pts">${p}</span></button>`; }).join('');
+  $('pregunta').textContent = cur ? 'Turno de ' + nom(cur.jid) : '¿A quién le toca? Toca su nombre';
+  $('card').classList.toggle('hide', !cur);
+}
+$('track').addEventListener('click', e => { const b = e.target.closest('[data-j]'); if (!b || (cur && cur.rev)) return; nuevaCarta(b.dataset.j); });
+
+async function nuevaCarta(jid) {
+  pararAudio();
+  const j = J.find(x => x.id === jid); const s = elegir(j);
+  if (!s) { msg('Se acabaron las canciones de esta partida.'); return; }
+  cur = { jid, s, rev: false, url: null, t: 0, marcas: {} };
+  P.usados.push(s.id); guardarP();
+  $('cardWho').textContent = 'Le toca a ' + nom(jid);
+  $('cardPlay').classList.remove('hide'); $('cardAns').classList.add('hide');
+  $('bPlay').disabled = true; $('bPlay').textContent = 'Cargando…'; $('disc').classList.remove('spin');
+  pintarJuego(); $('card').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  try { await prepararAudio(); $('bPlay').disabled = false; $('bPlay').textContent = '▶ Escuchar'; }
+  catch (e) { $('bPlay').textContent = 'No cargó, toca Otra canción'; }
+}
+async function prepararAudio() {
+  const d = await api('preview', { cid: cur.s.id });
+  cur.url = d.preview; cur.img = d.portada; cur.t = Date.now();
+  audio = new Audio(cur.url); audio.preload = 'auto';
+  audio.onended = () => { $('disc').classList.remove('spin'); $('bPlay').textContent = '▶ Escuchar otra vez'; };
+}
+function pararAudio() { if (audio) { audio.pause(); audio = null; } $('disc').classList.remove('spin'); }
+async function tocar() {
+  if (!cur) return;
+  if (Date.now() - cur.t > 9 * 60 * 1000) await prepararAudio();
+  if (!audio.paused) { audio.pause(); $('disc').classList.remove('spin'); $('bPlay').textContent = '▶ Seguir'; return; }
+  try { await audio.play(); $('disc').classList.add('spin'); $('bPlay').textContent = '❚❚ Pausa'; } catch (e) { msg('El navegador no dejó reproducir. Toca otra vez.'); }
+}
+$('bPlay').addEventListener('click', tocar);
+$('bReplay').addEventListener('click', async () => { if (audio) { audio.currentTime = 0; } await tocar(); });
+$('bOtra').addEventListener('click', () => { if (cur) nuevaCarta(cur.jid); });
+$('bRev').addEventListener('click', () => {
+  if (!cur) return; cur.rev = true;
+  $('cardPlay').classList.add('hide'); $('cardAns').classList.remove('hide');
+  $('aT').textContent = cur.s.titulo; $('aA').textContent = cur.s.artista; $('aY').textContent = cur.s.anio;
+  if (cur.img) { $('aImg').src = cur.img; $('aImg').classList.remove('hide'); } else $('aImg').classList.add('hide');
+  const otros = P.modo === 'comp' ? P.ids.filter(id => id !== cur.jid) : [];
+  $('mark').innerHTML = [['art','Artista'],['can','Canción'],['ani','Año exacto']].map(([k, t]) => `<div class="el"><b>${t}</b><div class="chips"><button class="chip main" data-k="${k}" data-j="${esc(cur.jid)}">${esc(nom(cur.jid))}${P.modo === 'comp' ? ' (+2)' : ' (+1)'}</button>${otros.map(id => `<button class="chip" data-k="${k}" data-j="${esc(id)}">${esc(nom(id))} (+1)</button>`).join('')}</div></div>`).join('');
+  pintarJuego();
+});
+$('mark').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; const key = b.dataset.k + '|' + b.dataset.j; cur.marcas[key] = !cur.marcas[key]; b.classList.toggle('ok', cur.marcas[key]); });
+$('bSumar').addEventListener('click', () => {
+  if (!cur) return; pararAudio();
+  const add = {}; let hitsTurno = 0;
+  for (const [key, v] of Object.entries(cur.marcas)) { if (!v) continue; const jid = key.split('|')[1];
+    if (jid === cur.jid) { hitsTurno++; add[jid] = (add[jid] || 0) + (P.modo === 'comp' ? 2 : 1); } else add[jid] = (add[jid] || 0) + 1; }
+  for (const [jid, n] of Object.entries(add)) P.pos[jid] = (P.pos[jid] || 0) + n;
+  const h = P.hist[cur.jid]; h.push(hitsTurno);
+  P.cero[cur.jid] = hitsTurno === 0 ? (P.cero[cur.jid] || 0) + 1 : 0;
+  const ult = h.slice(-5);
+  if (ult.length >= 3) { const r = ult.reduce((a, b) => a + b, 0) / (3 * ult.length);
+    if (r < 0.35) P.nivel[cur.jid] = Math.max(1, P.nivel[cur.jid] - 0.5); else if (r > 0.7) P.nivel[cur.jid] = Math.min(5, P.nivel[cur.jid] + 0.5); }
+  cur = null; guardarP(); pintarJuego(); window.scrollTo({ top: 0, behavior: 'smooth' });
+});
+async function terminar() {
+  pararAudio();
+  try { await api('niveles', { niveles: P.ids.map(id => ({ id, nivel: P.nivel[id] })) }); for (const id of P.ids) { const j = J.find(x => x.id === id); if (j) j.nivel = P.nivel[id]; } } catch (e) {}
+  P = null; cur = null; ls.del('jm_partida'); pintarInicio(); show('vInicio');
+}
+$('bFin').addEventListener('click', () => { if ($('bFin').dataset.ok) { delete $('bFin').dataset.ok; $('bFin').textContent = 'Terminar partida'; terminar(); } else { $('bFin').dataset.ok = '1'; $('bFin').textContent = 'Toca otra vez para terminar'; } });
+$('bSalir').addEventListener('click', () => { pararAudio(); cur = null; pintarInicio(); show('vInicio'); });
+
+boot();
+}
+</script>
+</body>
+</html>
