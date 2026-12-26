@@ -380,7 +380,7 @@ function rango(j) {
   return [Math.max(j.anio, 1990), YEAR];
 }
 function apta(s, j, ancho = 0) {
-  const edad = YEAR - j.anio, id = j.idioma || defIdioma(j);
+  const edad = YEAR - j.anio, id = edad < 8 ? 'infantil' : (j.idioma || defIdioma(j));
   if (id === 'infantil') return s.bloque === 'infantil' || s.bloque === 'disney';
   if (s.bloque === 'disney') return edad < 16;
   if (s.bloque === 'infantil') return edad < 10;
@@ -407,7 +407,8 @@ function elegir(jid) {
   const j = jug(jid), usados = new Set(P.usados), recientes = new Set(P.arts.slice(-6));
   let pool = [];
   for (const ancho of [0, 5, 10]) { pool = C.filter(s => !usados.has(s.id) && s.anio <= YEAR && apta(s, j, ancho)); if (pool.length >= 8) break; }
-  if (!pool.length) pool = C.filter(s => !usados.has(s.id));
+  const infantil = YEAR - j.anio < 8 || j.idioma === 'infantil';
+  if (!pool.length) pool = infantil ? C.filter(s => s.bloque === 'infantil' || s.bloque === 'disney') : C.filter(s => !usados.has(s.id));
   if (!pool.length) return null;
   const sc = pool.map(s => ({ s, a: afinidad(s, j) * (recientes.has(s.artista) ? 0.1 : 1) }));
   if ((P.cero[jid] || 0) >= 2) {
