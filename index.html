@@ -260,16 +260,23 @@ $('bRev').addEventListener('click', () => {
   $('cardPlay').classList.add('hide'); $('cardAns').classList.remove('hide');
   $('aT').textContent = cur.s.titulo; $('aA').textContent = cur.s.artista; $('aY').textContent = cur.s.anio;
   if (cur.img) { $('aImg').src = cur.img; $('aImg').classList.remove('hide'); } else $('aImg').classList.add('hide');
-  const otros = P.modo === 'comp' ? P.ids.filter(id => id !== cur.jid) : [];
-  $('mark').innerHTML = [['art','Artista'],['can','Canción'],['ani','Año exacto']].map(([k, t]) => `<div class="el"><b>${t}</b><div class="chips"><button class="chip main" data-k="${k}" data-j="${esc(cur.jid)}">${esc(nom(cur.jid))}${P.modo === 'comp' ? ' (+2)' : ' (+1)'}</button>${otros.map(id => `<button class="chip" data-k="${k}" data-j="${esc(id)}">${esc(nom(id))} (+1)</button>`).join('')}</div></div>`).join('');
+  cur.pts = {}; cur.sel = cur.jid;
+  pintarMark();
   pintarJuego();
 });
-$('mark').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; const key = b.dataset.k + '|' + b.dataset.j; cur.marcas[key] = !cur.marcas[key]; b.classList.toggle('ok', cur.marcas[key]); });
+function pintarMark() {
+  const ids = [cur.jid, ...P.ids.filter(id => id !== cur.jid)];
+  $('mark').innerHTML = '<b>¿Quién acertó? Toca su nombre y luego +1, +2 o +3</b><div class="chips">' + ids.map(id => `<button class="chip ${cur.sel === id ? 'main ok' : ''}" data-j="${esc(id)}">${esc(nom(id))}${cur.pts[id] ? ' (+' + cur.pts[id] + ')' : ''}</button>`).join('') + '</div>' +
+    (cur.sel ? '<div class="chips">' + [0, 1, 2, 3].map(h => `<button class="chip" data-h="${h}" style="font-size:22px;min-width:64px">${h ? '+' + h : '0'}</button>`).join('') + '</div>' : '');
+}
+$('mark').addEventListener('click', e => {
+  const b = e.target.closest('.chip'); if (!b) return;
+  if (b.dataset.j) { cur.sel = b.dataset.j; pintarMark(); return; }
+  if (b.dataset.h && cur.sel) { const h = Number(b.dataset.h); if (h) cur.pts[cur.sel] = h; else delete cur.pts[cur.sel]; pintarMark(); }
+});
 $('bSumar').addEventListener('click', () => {
   if (!cur) return; pararAudio();
-  const add = {}; let hitsTurno = 0;
-  for (const [key, v] of Object.entries(cur.marcas)) { if (!v) continue; const jid = key.split('|')[1];
-    if (jid === cur.jid) { hitsTurno++; add[jid] = (add[jid] || 0) + (P.modo === 'comp' ? 2 : 1); } else add[jid] = (add[jid] || 0) + 1; }
+  const add = { ...cur.pts }; const hitsTurno = cur.pts[cur.jid] || 0;
   for (const [jid, n] of Object.entries(add)) P.pos[jid] = (P.pos[jid] || 0) + n;
   const h = P.hist[cur.jid]; h.push(hitsTurno);
   P.cero[cur.jid] = hitsTurno === 0 ? (P.cero[cur.jid] || 0) + 1 : 0;
