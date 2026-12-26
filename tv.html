@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Disco Familiar · tele</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Shrikhand&family=Righteous&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#14072b;--ink:#fff6e6;--pink:#ff3d9a;--orange:#ff8a1f;--yellow:#ffd23f;--cyan:#22d3ee;--violet:#9b6bff}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#07020f;overflow:hidden}
+body{color:var(--ink);font:600 22px/1.3 Nunito,system-ui,sans-serif}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;overflow:hidden;background:radial-gradient(ellipse 60% 45% at 38% 30%,#3a1470 0%,#1d0a3d 55%,#0c0420 100%)}
+.beams{position:absolute;left:730px;top:110px;width:0;height:0}
+.beams i{position:absolute;left:0;top:0;width:2200px;height:120px;transform-origin:0 50%;margin-top:-60px;clip-path:polygon(0 50%,100% 0,100% 100%);mix-blend-mode:screen;animation:sweep 9s ease-in-out infinite alternate}
+.beams i:nth-child(1){transform:rotate(20deg);background:linear-gradient(90deg,rgba(255,61,154,.35),transparent 70%)}
+.beams i:nth-child(2){transform:rotate(65deg);background:linear-gradient(90deg,rgba(34,211,238,.3),transparent 70%);animation-delay:-3s}
+.beams i:nth-child(3){transform:rotate(115deg);background:linear-gradient(90deg,rgba(255,210,63,.3),transparent 70%);animation-delay:-5s}
+.beams i:nth-child(4){transform:rotate(160deg);background:linear-gradient(90deg,rgba(155,107,255,.35),transparent 70%);animation-delay:-7s}
+@keyframes sweep{to{rotate:18deg}}
+.dots{position:absolute;inset:0;background:radial-gradient(circle,rgba(255,255,255,.55) 0 2px,transparent 3px) 0 0/90px 70px;opacity:.25;mask:radial-gradient(ellipse 50% 40% at 38% 25%,#000,transparent);animation:drift 14s linear infinite}
+@keyframes drift{to{background-position:180px 70px}}
+header{position:absolute;left:48px;right:520px;top:28px;height:72px;display:flex;align-items:center;gap:22px}
+header h1{margin:0;font:400 44px/1 Righteous,sans-serif;background:linear-gradient(90deg,var(--yellow),var(--orange),var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent}
+.pill{padding:8px 18px;border-radius:999px;background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.18);font-size:20px}
+.ball{position:absolute;left:655px;top:-10px;width:150px;height:240px;z-index:1}
+.ball:before{content:"";position:absolute;left:74px;top:0;width:2px;height:90px;background:#bfb6d6}
+.ball b{position:absolute;left:0;top:88px;width:150px;height:150px;border-radius:50%;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.95) 0 6%,transparent 22%),repeating-linear-gradient(0deg,rgba(20,10,40,.55) 0 2px,transparent 2px 15px),repeating-linear-gradient(90deg,rgba(20,10,40,.55) 0 2px,transparent 2px 15px),conic-gradient(from 0deg,#e9e6f5,#8d86a8,#fdfcff,#6f6890,#d8d3ea,#9e97bb,#e9e6f5);box-shadow:0 0 60px 18px rgba(200,180,255,.45),inset -18px -22px 40px rgba(0,0,0,.45);animation:spin 6s linear infinite}
+@keyframes spin{to{filter:hue-rotate(40deg) brightness(1.15)}}
+.cheer{position:absolute;left:60px;width:1340px;top:190px;text-align:center;z-index:3}
+.cheer p{margin:0;font:400 84px/1.05 Shrikhand,cursive;color:#fff;text-shadow:0 0 12px var(--pink),0 0 34px var(--pink),0 6px 0 #7a1250;transform:rotate(-3deg)}
+.cheer p.nuevo{animation:entra .9s cubic-bezier(.2,1.6,.4,1)}
+@keyframes entra{from{transform:rotate(-3deg) scale(.2);opacity:0}to{transform:rotate(-3deg) scale(1);opacity:1}}
+.cheer small{display:inline-block;margin-top:14px;font:400 32px/1.1 Righteous,sans-serif;color:var(--yellow);text-shadow:0 0 18px rgba(255,210,63,.7)}
+.reveal{position:absolute;left:180px;top:150px;width:1100px;display:flex;gap:36px;align-items:center;padding:26px 34px;border-radius:30px;background:rgba(12,4,28,.86);border:3px solid var(--yellow);box-shadow:0 0 70px rgba(255,210,63,.35);z-index:4;animation:entra .7s ease-out}
+.reveal img,.reveal .ph{width:200px;height:200px;border-radius:20px;object-fit:cover;flex:none;background:#2a1550}
+.reveal b{display:block;font:800 58px/1.05 Nunito,sans-serif}
+.reveal span{display:block;font-size:38px;color:rgba(255,246,230,.75);margin-top:6px}
+.reveal i{font-style:normal;display:block;font:400 92px/1 Righteous,sans-serif;color:var(--yellow);margin-top:10px}
+.room{position:absolute;left:40px;top:330px;width:1380px;height:740px;perspective:1500px;perspective-origin:50% -10%;transition:transform 1.2s ease-in-out}
+.room.zoom{transform:scale(1.45)}
+.floor{position:absolute;left:50%;top:var(--ft,70px);width:1260px;height:var(--fh,640px);margin-left:-630px;transform:rotateX(46deg);transform-style:preserve-3d;display:grid;grid-template-columns:repeat(10,1fr);grid-template-rows:repeat(var(--rows,5),1fr);gap:8px;padding:14px;border-radius:18px;background:#0b0418;box-shadow:0 0 0 6px #2a1550,0 0 90px rgba(255,61,154,.35)}
+.t{position:relative;border-radius:10px;transform-style:preserve-3d;background:var(--c);opacity:.38;box-shadow:inset 0 0 0 3px rgba(255,255,255,.18);display:flex;align-items:flex-end;padding:4px 8px;font:400 var(--tf,24px)/1 Righteous,sans-serif;color:rgba(255,255,255,.75)}
+.t.lit{animation:glow 2.4s ease-in-out infinite;animation-delay:var(--d)}
+@keyframes glow{0%,100%{opacity:.38}50%{opacity:1;box-shadow:inset 0 0 0 3px #fff,0 0 40px var(--c)}}
+.t.on{opacity:1;box-shadow:inset 0 0 0 4px #fff,0 0 50px var(--c)}
+.t.start{background:#fff;opacity:.9;color:#1d0a3d}
+.t.goal{opacity:1;color:#1d0a3d;background:repeating-conic-gradient(#ffd23f 0 25%,#fff3b8 0 50%) 0 0/28px 28px;box-shadow:inset 0 0 0 4px #fff,0 0 60px #ffd23f}
+.tok{position:absolute;left:var(--x,50%);bottom:22%;transform-origin:50% 100%;transform:translateX(-50%) rotateX(-46deg);display:flex;flex-direction:column;align-items:center;z-index:2;transition:left .6s}
+.tok .av{--s:var(--ts,86px);box-shadow:0 0 0 6px var(--r),0 0 30px var(--r),0 10px 18px rgba(0,0,0,.6)}
+.tok em{font-style:normal;margin-top:8px;padding:2px 12px;border-radius:999px;background:rgba(10,4,24,.85);font:800 var(--nf,22px)/1.3 Nunito,sans-serif;white-space:nowrap}
+.tok.turn .av{animation:bob 1s ease-in-out infinite alternate}
+.tok .plus{position:absolute;top:-62px;font:400 50px/1 Shrikhand,cursive;color:var(--yellow);text-shadow:0 0 16px var(--orange);animation:sube 1.2s ease-out}
+@keyframes sube{from{transform:translateY(30px);opacity:0}to{transform:none;opacity:1}}
+@keyframes bob{to{transform:translateY(-14px)}}
+.av{border-radius:50%;display:grid;place-items:center;overflow:hidden;color:#fff;background:#2a1550;border:4px solid #14072b;flex:none;width:var(--s,58px);height:var(--s,58px);font:400 calc(var(--s,58px)*.4)/1 Righteous,sans-serif}
+.av img{width:100%;height:100%;object-fit:cover}
+.av.emo{font-size:calc(var(--s,58px)*.55)}
+aside{position:absolute;right:40px;top:40px;bottom:40px;width:440px;display:flex;flex-direction:column;gap:20px;z-index:5}
+.card{background:rgba(12,4,28,.8);border:2px solid rgba(255,255,255,.14);border-radius:24px;padding:20px 24px}
+.card h2{margin:0 0 12px;font:400 30px/1 Righteous,sans-serif;color:var(--cyan)}
+ol{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+li{display:flex;align-items:center;gap:14px;padding:6px 10px;border-radius:16px;transition:background .4s}
+li .av{--s:52px;box-shadow:0 0 0 4px var(--r)}
+li .n{font:400 24px/1 Righteous,sans-serif;width:28px;color:rgba(255,255,255,.55)}
+li .who{flex:1;font-size:25px;font-weight:800}
+li .who span{display:block;font-size:16px;font-weight:600;color:rgba(255,246,230,.6)}
+li .pts{font:400 38px/1 Righteous,sans-serif;color:var(--yellow)}
+li.lead{background:linear-gradient(90deg,rgba(255,210,63,.22),transparent)}
+li.now{background:linear-gradient(90deg,rgba(255,61,154,.3),transparent);box-shadow:inset 0 0 0 2px var(--pink)}
+.song{display:flex;gap:18px;align-items:center}
+.vinyl{width:84px;height:84px;border-radius:50%;flex:none;background:radial-gradient(circle,var(--pink) 0 14%,#111 15% 18%,#222 19%,#0a0a0a 60%,#2b2b2b 61% 63%,#0a0a0a 64%);box-shadow:0 0 0 3px #333}
+.vinyl.spin{animation:rot 3s linear infinite}
+@keyframes rot{to{rotate:360deg}}
+.song b{display:block;font:800 26px/1.1 Nunito,sans-serif}
+.song span{color:rgba(255,246,230,.7);font-size:20px}
+.song i{font-style:normal;color:var(--yellow);font:400 30px/1 Righteous,sans-serif}
+.turn{margin-top:auto;display:flex;align-items:center;gap:20px;background:linear-gradient(120deg,#ff3d9a,#ff8a1f);border:0;color:#fff}
+.turn .av{--s:96px;box-shadow:0 0 0 5px #fff}
+.turn b{display:block;font:400 38px/1.05 Righteous,sans-serif}
+.turn span{font-size:21px;font-weight:800;opacity:.92}
+.over{position:absolute;inset:0;z-index:20;display:grid;place-items:center;background:rgba(7,2,15,.72);text-align:center}
+.over .box{padding:50px 70px;border-radius:36px;background:rgba(20,7,43,.95);border:4px solid var(--yellow);box-shadow:0 0 120px rgba(255,210,63,.5);max-width:1500px}
+.over h2{margin:0;font:400 110px/1.05 Shrikhand,cursive;color:#fff;text-shadow:0 0 18px var(--pink),0 0 50px var(--pink)}
+.over p{font:400 40px/1.2 Righteous,sans-serif;color:var(--yellow);margin:20px 0 0}
+.over .av{--s:220px;margin:0 auto 26px;box-shadow:0 0 0 10px var(--r),0 0 80px var(--r)}
+.podio{display:flex;gap:50px;justify-content:center;align-items:flex-end;margin-top:40px}
+.podio div{display:flex;flex-direction:column;align-items:center;gap:12px;font:800 34px/1.1 Nunito,sans-serif}
+.podio .av{margin:0}
+.podio b{font:400 54px/1 Righteous,sans-serif;color:var(--yellow)}
+.conf{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:21}
+.conf i{position:absolute;top:-40px;width:16px;height:26px;border-radius:3px;animation:cae linear forwards}
+@keyframes cae{to{transform:translateY(1200px) rotate(720deg)}}
+.login{position:absolute;inset:0;display:grid;place-items:center;z-index:30;background:#14072b}
+.login div{display:grid;gap:18px;width:640px;text-align:center}
+.login input,.login button{font:inherit;font-size:30px;min-height:70px;border-radius:18px;border:3px solid rgba(255,255,255,.2);background:rgba(0,0,0,.3);color:#fff;padding:0 20px}
+.login button{background:linear-gradient(120deg,var(--pink),var(--orange));border:0;font-weight:800;cursor:pointer}
+.wait{position:absolute;left:60px;width:1340px;top:440px;text-align:center;font:400 46px/1.2 Righteous,sans-serif;color:rgba(255,246,230,.8);z-index:3}
+.hide{display:none!important}
+.err{color:#ff8c8c}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="beams"><i></i><i></i><i></i><i></i></div>
+  <div class="dots"></div>
+  <header><h1>Disco Familiar</h1><span class="pill" id="pModo">—</span><span class="pill" id="pMeta">—</span><span class="pill" id="pN">—</span></header>
+  <div class="ball"><b></b></div>
+  <div class="cheer" id="cheer"><p id="cT"></p><small id="cS"></small></div>
+  <div class="reveal hide" id="reveal"></div>
+  <div class="wait hide" id="wait">Esperando partida…<br><small style="font-size:30px">Elige a los jugadores en la tablet y toca ¡Jugar!</small></div>
+  <div class="room" id="room"><div class="floor" id="floor"></div></div>
+  <aside>
+    <div class="card"><h2>Marcador</h2><ol id="board"></ol></div>
+    <div class="card"><h2 id="songTit">Sonó recién</h2><div class="song" id="song"><div class="vinyl" id="vin"></div><div><b>—</b></div></div></div>
+    <div class="card turn" id="turn"><div class="av" id="turnAv"></div><div><b id="turnNom">—</b><span id="turnTxt"></span></div></div>
+  </aside>
+  <div class="over hide" id="over"></div>
+  <div class="conf" id="conf"></div>
+  <div class="login hide" id="login"><div><h1 style="font:400 60px/1 Righteous,sans-serif;margin:0">Disco Familiar</h1><span>Escribe la clave de la familia</span><input id="lgC" type="password" aria-label="Clave de la familia"><button id="lgB">Entrar</button><span id="lgE" class="err"></span></div></div>
+</div>
+<script>
+{
+const API = 'https://mbtzpkfwjmwvxfzpcgyk.supabase.co/functions/v1/juego';
+const $ = i => document.getElementById(i);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ls = { get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}}, set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}, del(k){try{localStorage.removeItem(k)}catch{}} };
+const COLS = ['#ff3d9a','#ff8a1f','#ffd23f','#22d3ee','#9b6bff','#ff5a5a'];
+let clave = ls.get('jm_clave'), J = [], E = null, lastV = null, lastFraseK = null, lastMeta = 0, lastUlt = null, overT = null, zoomT = null;
+
+async function api(accion, extra = {}) {
+  const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ accion, clave, ...extra }) });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw Object.assign(new Error(d.error || 'Error ' + r.status), { status: r.status });
+  return d;
+}
+const jug = id => J.find(x => x.id === id) || { nombre: '?', apodo: '?' };
+const apodo = id => { const j = jug(id); return j.apodo || j.nombre; };
+function avatar(j, extra = '') {
+  const r = `--r:${esc(j.color || '#fff')}`;
+  if (j.foto) return `<div class="av" style="${r}" ${extra}><img src="${esc(j.foto)}" alt=""></div>`;
+  if (j.icono) return `<div class="av emo" style="${r}" ${extra}>${esc(j.icono)}</div>`;
+  const ini = String(j.apodo || j.nombre || '?').split(' ').map(w => w[0]).join('').slice(0, 2);
+  return `<div class="av" style="${r};background:${esc(j.color || '#2a1550')}" ${extra}>${esc(ini)}</div>`;
+}
+async function cargarJ() { const d = await api('datos', { sin_catalogo: true }); J = d.jugadores; }
+
+$('lgB').addEventListener('click', async () => {
+  clave = $('lgC').value.trim().toLowerCase(); $('lgE').textContent = '';
+  try { await cargarJ(); ls.set('jm_clave', clave); $('login').classList.add('hide'); poll(); } catch (e) { clave = null; $('lgE').textContent = e.status === 401 ? 'Clave incorrecta' : 'No pude conectar'; }
+});
+$('lgC').addEventListener('keydown', e => { if (e.key === 'Enter') $('lgB').click(); });
+
+async function boot() {
+  if (!clave) { $('login').classList.remove('hide'); return; }
+  try { await cargarJ(); poll(); } catch (e) { if (e.status === 401) { ls.del('jm_clave'); clave = null; $('login').classList.remove('hide'); } else setTimeout(boot, 3000); }
+}
+async function poll() {
+  try {
+    const d = await api('leer_partida');
+    const e = d.estado;
+    if (e && (e.v !== lastV || e.id !== (E && E.id))) {
+      if (e.ids && e.ids.some(id => !J.find(x => x.id === id))) await cargarJ();
+      const prev = E; E = e; lastV = e.v; pintar(prev);
+    } else if (!e && E !== null) { E = null; pintar(null); }
+    else if (!e && lastV === null) { lastV = -1; pintar(null); }
+  } catch (err) { if (err.status === 401) { ls.del('jm_clave'); clave = null; $('login').classList.remove('hide'); return; } }
+  setTimeout(poll, 1500);
+}
+const cell = (n, rows) => { const r = Math.floor((n - 1) / 10), i = (n - 1) % 10; return { row: rows - r, col: (r % 2 ? 9 - i : i) + 1 }; };
+
+function pintar(prev) {
+  const activa = E && E.ids && E.fase !== 'fin';
+  $('wait').classList.toggle('hide', !!activa || (E && E.fase === 'fin'));
+  if (!E || !E.ids) { $('floor').innerHTML = ''; $('board').innerHTML = ''; $('cT').textContent = ''; $('cS').textContent = ''; $('reveal').classList.add('hide'); return; }
+  const meta = E.meta || 50, rows = Math.ceil(meta / 10);
+  const fh = rows <= 5 ? 640 : rows <= 7 ? 700 : 760, ft = rows <= 5 ? 70 : rows <= 7 ? 40 : 10;
+  const ts = rows <= 5 ? 86 : rows <= 7 ? 70 : 56;
+  const fl = $('floor');
+  fl.style.setProperty('--rows', rows); fl.style.setProperty('--fh', fh + 'px'); fl.style.setProperty('--ft', ft + 'px');
+  fl.style.setProperty('--ts', ts + 'px'); fl.style.setProperty('--nf', (rows <= 5 ? 22 : 18) + 'px'); fl.style.setProperty('--tf', (rows <= 5 ? 24 : 18) + 'px');
+  $('pModo').textContent = E.modo === 'comp' ? 'Modo competencia' : 'Modo turnos';
+  $('pMeta').textContent = 'Meta: casilla ' + meta;
+  $('pN').textContent = 'Canción ' + (E.n || 0);
+  const turno = E.ids[E.turno % E.ids.length];
+  const en = {};
+  for (const id of E.ids) { const t = Math.max(1, Math.min(meta, E.pos[id] || 0)); (en[t] = en[t] || []).push(id); }
+  const pts = E.ultimo && E.ultimo.puntos || {}, nuevoPts = E.ultimo && E.ultimo.k !== lastUlt;
+  let html = '';
+  for (let n = 1; n <= meta; n++) {
+    const { row, col } = cell(n, rows), c = COLS[(n * 7) % COLS.length], aqui = en[n] || [];
+    const cls = n === 1 ? 't start' : n === meta ? 't goal' : aqui.length ? 't on' : (n * 37 % 5 === 0 ? 't lit' : 't');
+    const label = n === 1 ? 'SALIDA' : n === meta ? 'META ' + meta : n;
+    html += `<div class="${cls}" style="grid-row:${row};grid-column:${col};--c:${c};--d:${(n * 0.37 % 2.4).toFixed(2)}s">${label}` +
+      aqui.map((id, k) => { const j = jug(id), off = (k - (aqui.length - 1) / 2) * ts * 0.62;
+        return `<div class="tok${id === turno ? ' turn' : ''}" data-id="${esc(id)}" style="--r:${esc(j.color || '#fff')};--x:calc(50% + ${off}px)">${nuevoPts && pts[id] ? `<span class="plus">+${pts[id]}</span>` : ''}${avatar(j)}<em>${esc(apodo(id))}</em></div>`; }).join('') + `</div>`;
+  }
+  fl.innerHTML = html;
+  const orden = [...E.ids].sort((a, b) => (E.pos[b] || 0) - (E.pos[a] || 0));
+  $('board').innerHTML = orden.map((id, i) => { const j = jug(id), r = (E.racha || {})[id] || 0;
+    return `<li class="${i === 0 && E.pos[id] > 0 ? 'lead' : ''}${id === turno ? ' now' : ''}"><span class="n">${i + 1}</span>${avatar(j)}<div class="who">${esc(apodo(id))}${r >= 2 ? `<span>Racha de ${r}</span>` : (E.llegaron || []).includes(id) ? '<span>En la meta</span>' : ''}</div><span class="pts">${E.pos[id] || 0}</span></li>`; }).join('');
+  $('turnAv').outerHTML = avatar(jug(turno), 'id="turnAv"');
+  $('turnNom').textContent = E.fase === 'fin' ? 'Partida terminada' : 'Turno de ' + apodo(turno);
+  $('turnTxt').textContent = E.fase === 'espera' ? 'Toca Girar en la tablet' : E.fase === 'sonando' ? 'Escucha y di artista, canción y año' : E.fase === 'revelado' ? '¿Quién acertó?' : '';
+  // canción
+  const s = E.fase === 'revelado' ? E.cancion : E.ultima;
+  $('songTit').textContent = E.fase === 'sonando' ? 'Sonando' : E.fase === 'revelado' ? 'Es…' : 'Sonó recién';
+  $('song').innerHTML = E.fase === 'sonando' ? `<div class="vinyl spin"></div><div><b>¿Qué canción es?</b><span>Artista, canción y año</span></div>`
+    : s ? `<div class="vinyl" ${s.portada ? `style="background:center/cover url('${esc(s.portada)}');box-shadow:0 0 0 3px #333"` : ''}></div><div><b>${esc(s.titulo)}</b><span>${esc(s.artista)}</span><br><i>${esc(s.anio)}</i></div>`
+    : `<div class="vinyl"></div><div><b>Todavía nada</b></div>`;
+  // revelar
+  const rev = E.fase === 'revelado' && E.cancion;
+  $('reveal').classList.toggle('hide', !rev);
+  $('cheer').classList.toggle('hide', !!rev);
+  if (rev && !(prev && prev.fase === 'revelado')) $('reveal').innerHTML = (E.cancion.portada ? `<img src="${esc(E.cancion.portada)}" alt="">` : '<div class="ph"></div>') + `<div><b>${esc(E.cancion.titulo)}</b><span>${esc(E.cancion.artista)}</span><i>${esc(E.cancion.anio)}</i></div>`;
+  // frase
+  const f = E.frase;
+  if (E.fase === 'sonando') { $('cT').textContent = '♪ ♫ ♪'; $('cS').textContent = '¡A escuchar, ' + apodo(turno) + '!'; $('cT').classList.remove('nuevo'); }
+  else if (f) { $('cT').textContent = f.t; $('cS').textContent = f.s || ''; if (f.k !== lastFraseK) { $('cT').classList.remove('nuevo'); void $('cT').offsetWidth; $('cT').classList.add('nuevo'); lastFraseK = f.k; } }
+  else { $('cT').textContent = ''; $('cS').textContent = ''; }
+  // meta y cámara
+  const metaN = (E.llegaron || []).length;
+  if (nuevoPts && E.ultimo && (E.ultimo.meta || []).length) celebrar(E.ultimo.meta);
+  else if (nuevoPts && E.ultimo && E.ultimo.cambio && E.lider) enfocar(E.lider);
+  if (nuevoPts) lastUlt = E.ultimo.k;
+  lastMeta = metaN;
+  if (E.fase === 'fin' && !(prev && prev.fase === 'fin')) podio(orden);
+  if (E.fase !== 'fin' && $('over').dataset.fin) { $('over').classList.add('hide'); delete $('over').dataset.fin; }
+}
+function enfocar(id) {
+  const tok = document.querySelector(`.tok[data-id="${CSS.escape(id)}"]`), room = $('room');
+  if (!tok) return;
+  room.classList.remove('zoom');
+  const rr = room.getBoundingClientRect(), tr = tok.getBoundingClientRect();
+  room.style.transformOrigin = `${((tr.left + tr.width / 2 - rr.left) / rr.width * 100).toFixed(1)}% ${((tr.top + tr.height / 2 - rr.top) / rr.height * 100).toFixed(1)}%`;
+  requestAnimationFrame(() => room.classList.add('zoom'));
+  clearTimeout(zoomT); zoomT = setTimeout(() => room.classList.remove('zoom'), 3800);
+}
+function confeti() {
+  const c = $('conf'); let h = '';
+  for (let i = 0; i < 140; i++) h += `<i style="left:${Math.random() * 100}%;background:${COLS[i % COLS.length]};animation-duration:${(2.5 + Math.random() * 3).toFixed(2)}s;animation-delay:${(Math.random() * 1.5).toFixed(2)}s"></i>`;
+  c.innerHTML = h; setTimeout(() => c.innerHTML = '', 7000);
+}
+function celebrar(ids) {
+  const j = jug(ids[0]);
+  $('over').innerHTML = `<div class="box">${avatar(j)}<h2>¡${esc(ids.map(apodo).join(' y '))} llegó a la meta!</h2><p>Casilla ${E.meta} · ¡Eres un Travolta!</p></div>`;
+  $('over').classList.remove('hide'); confeti();
+  clearTimeout(overT); overT = setTimeout(() => $('over').classList.add('hide'), 8000);
+}
+function podio(orden) {
+  const top = orden.slice(0, 3), alto = [0, 1, 2];
+  $('over').innerHTML = `<div class="box"><h2>¡Fin de la fiesta!</h2><div class="podio">${[top[1], top[0], top[2]].map((id, k) => id ? `<div style="margin-bottom:${[40, 90, 0][k]}px">${avatar(jug(id), `style="--r:${esc(jug(id).color || '#fff')};--s:${[170, 220, 140][k]}px"`)}<span>${esc(apodo(id))}</span><b>${E.pos[id] || 0}</b></div>` : '').join('')}</div></div>`;
+  $('over').dataset.fin = '1'; $('over').classList.remove('hide'); confeti();
+}
+const st = $('stage');
+const fit = () => { const s = Math.min(innerWidth / 1920, innerHeight / 1080); st.style.transform = `translate(${(innerWidth - 1920 * s) / 2}px,${(innerHeight - 1080 * s) / 2}px) scale(${s})`; };
+addEventListener('resize', fit); fit();
+boot();
+}
+</script>
+</body>
+</html>
